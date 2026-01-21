@@ -28,4 +28,8 @@ public class Snake {
 	public LinkedList<Cell> getSnake() {
 		return snake;
 	}
+	public void resetSnakeSize() {
+		snake.removeAll(snake);
+		snake.addFirst(head);
+	}
 }
