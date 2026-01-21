@@ -49,6 +49,8 @@ public class Main extends Application {
 				setDirection(DIRECTION_LEFT);
 			} else if(e.getCode() == KeyCode.RIGHT && getDirection() != DIRECTION_LEFT) {
 				setDirection(DIRECTION_RIGHT);
+			} else if(e.getCode() == KeyCode.F1) {
+				restart();
 			}
 		});
 		
@@ -63,9 +65,9 @@ public class Main extends Application {
 		while(isRunning) {
 			float time = System.currentTimeMillis();
 			update();
-				
+					
 			time = System.currentTimeMillis() - time;
-				
+					
 			if(time < interval) {
 				try {
 					Thread.sleep((long)(interval - time));
@@ -73,12 +75,21 @@ public class Main extends Application {
 			}	
 		}
 	});
-
+	
 	public int getDirection() {
 		return direction;
 	}
 	public void setDirection(int direction) {
 		this.direction = direction;
+	}
+	public void createFood() {
+		int row = (int)(Math.random() * 19);
+		int col = (int)(Math.random() * 19);
+		
+		if(!isFood && cells[col][row].getCellType() == CellType.EMPTY) {
+			cells[col][row].setCellType(CellType.FOOD);
+			isFood = true;
+		}
 	}
 	public void update() {
 		try {
@@ -95,13 +106,7 @@ public class Main extends Application {
 				}
 				snake.move(nextCell);
 			}
-			int row = (int)(Math.random() * 19);
-			int col = (int)(Math.random() * 19);
-	
-			if(!isFood && cells[col][row].getCellType() == CellType.EMPTY) {
-				cells[col][row].setCellType(CellType.FOOD);
-				isFood = true;
-			}
+			createFood();
 		}  catch(ArrayIndexOutOfBoundsException ex) {
 			isRunning = false;
 			snake.getHead().setStyle("-fx-background-color: red;");
@@ -123,6 +128,18 @@ public class Main extends Application {
 		
 		Cell nextCell = cells[col][row];
 		return nextCell;
+	}
+	public void restart() {
+		for(int i = 0; i < 20; i++) {
+			for(int j = 0; j < 20; j++) {
+				cells[i][j].setCellType(CellType.EMPTY);
+			}
+		}
+		createFood();
+		snake.resetSnakeSize();
+		
+		isFood = false;
+		createFood();
 	}
 	public static void main(String[] args) {
 		launch(args);
